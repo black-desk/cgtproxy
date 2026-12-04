@@ -1,10 +1,1 @@
-# SPDX-FileCopyrightText: 2026 Chen Linxuan <me@black-desk.cn>
-#
-# SPDX-License-Identifier: MIT
-
-version: 2
-cgroup-root: AUTO
-route-table: 31300
-rules:
-  - match: "/.*"
-    direct: true
+../../configs/direct.yaml

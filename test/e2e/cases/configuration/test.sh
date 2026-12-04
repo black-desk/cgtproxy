@@ -10,12 +10,9 @@ repo=$(cd -- "$CASE_DIR/../../../.." && pwd)
 "$CGTPROXY_BIN" --config "$repo/test/data/example_config.yaml" check config
 
 # Error annotations must preserve literal percent signs in paths.
-status=0
-"$CGTPROXY_BIN" --config "$CASE_WORK/missing%config.yaml" check config \
-	>"$CASE_WORK/missing-config.stderr" 2>&1 || status=$?
-[[ $status == 1 ]]
-grep -Fq "read configuration from $CASE_WORK/missing%config.yaml" "$CASE_WORK/missing-config.stderr"
-if grep -Fq '%!' "$CASE_WORK/missing-config.stderr"; then
+expect_exit 1 "$CGTPROXY_BIN" --config "$CASE_WORK/missing%config.yaml" check config
+grep -Fq "read configuration from $CASE_WORK/missing%config.yaml" "$CASE_WORK/command.stderr"
+if grep -Fq '%!' "$CASE_WORK/command.stderr"; then
 	echo 'Error annotation contains a formatting error' >&2
 	exit 1
 fi
@@ -23,35 +20,23 @@ fi
 # Profile setup must report template and file errors before starting the core.
 for profile in cpu block; do
 	for path in '{{' '{{call .PID}}' "$CASE_WORK"; do
-		status=0
-		CGTPROXY_PROFILE=$profile timeout 5s "$CGTPROXY_BIN" --config "$CASE_DIR/config.yaml" \
-			--log-file "$CASE_WORK/profile.log" "--$profile-profile" "$path" \
-			>"$CASE_WORK/profile.stderr" 2>&1 || status=$?
-		[[ $status == 1 ]]
+		expect_exit 1 env CGTPROXY_PROFILE=$profile "$CGTPROXY_BIN" --config "$CASE_DIR/config.yaml" \
+			--log-file "$CASE_WORK/profile.log" "--$profile-profile" "$path"
 		if [[ $path == "$CASE_WORK" ]]; then
-			grep -Fq 'is a directory' "$CASE_WORK/profile.stderr"
+			grep -Fq 'is a directory' "$CASE_WORK/command.stderr"
 		else
-			grep -Fq 'template:' "$CASE_WORK/profile.stderr"
+			grep -Fq 'template:' "$CASE_WORK/command.stderr"
 		fi
 	done
 done
 
 check_invalid_config() {
-	local invalid=$1 path=$2 status=0
-	"$CGTPROXY_BIN" --config "$path" check config || status=$?
-	if [[ $status != 1 ]]; then
-		echo "Expected configuration error for $invalid, got status $status" >&2
-		exit 1
-	fi
-
-	status=0
-	timeout 5s "$CGTPROXY_BIN" --config "$path" \
-		--log-file "$CASE_WORK/$invalid.log" >"$CASE_WORK/$invalid.stderr" 2>&1 || status=$?
-	if [[ $status != 1 ]]; then
-		cat "$CASE_WORK/$invalid.stderr" >&2
-		echo "Expected startup configuration error for $invalid, got status $status" >&2
-		exit 1
-	fi
+	local invalid=$1 path=$2
+	expect_exit 1 "$CGTPROXY_BIN" --config "$path" check config
+	expect_exit 1 "$CGTPROXY_BIN" --config "$path" \
+		--log-file "$CASE_WORK/$invalid.log"
+	# Preserve each startup error for the scenario-specific assertions below.
+	cp "$CASE_WORK/command.stderr" "$CASE_WORK/$invalid.stderr"
 	# Exercise the operation-level wrapper in both regular and debug builds.
 	grep -Fq 'load configuration:' "$CASE_WORK/$invalid.stderr"
 	if grep -Eq '\.go:[0-9]+ \([[:xdigit:]]+\)' "$CASE_WORK/$invalid.stderr"; then

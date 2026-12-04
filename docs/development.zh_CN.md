@@ -63,6 +63,8 @@ CI会以普通构建和`debug`构建等多种模式运行测试，并分别上�
 
 新增端到端测试用例时，在`test/e2e/cases/`下创建目录，提供完整的`config.yaml`和`test.sh`，[运行器](../test/e2e/run.sh)会自动发现该用例。每个用例的初始化入口见[run-case.sh](../test/e2e/run-case.sh)，公共网络搭建和`start_cgtproxy`、`probe`、`wait_until`等辅助函数见[common.sh](../test/e2e/common.sh)，测试客户端和普通回显服务端见[fixture](../test/e2e/fixture/)。用例无需导入内部包或模拟组件。
 
+配置完全相同的用例可以将`config.yaml`设为相对符号链接，指向`test/e2e/configs/`中的共享文件。共享配置应视为只读；用例需要修改配置时，将变体写入`CASE_WORK`。
+
 新增或修复路由行为时，使用真实流量验证预期结果，并为修复的问题添加回归场景。现有用例覆盖配置校验、本地cgroup路由与动态更新、网关转发、DNS劫持、协议和地址排除，以及退出时的规则清理。提交前运行普通构建和`debug`构建的测试；如有无法运行的检查，请在提交说明或PR中记录原因和已完成的验证。
 
 ## 发布
