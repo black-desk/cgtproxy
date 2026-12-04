@@ -84,7 +84,10 @@ This project does not use unit tests.
 
 To add an end-to-end test case, create a directory under `test/e2e/cases/`
 containing a complete `config.yaml` and a `test.sh` script; the runner discovers
-it automatically. See [run.sh](../test/e2e/run.sh) for the runner and
+it automatically. Cases with identical configurations can use a relative
+`config.yaml` symlink to a shared file in `test/e2e/configs/`. Treat shared
+configurations as read-only; write case-specific variants under `CASE_WORK`. See
+[run.sh](../test/e2e/run.sh) for the runner and
 [run-case.sh](../test/e2e/run-case.sh) for per-case initialization. Shared
 network setup and helpers such as `start_cgtproxy`, `probe`, and `wait_until`
 are in [common.sh](../test/e2e/common.sh); the test clients and ordinary echo

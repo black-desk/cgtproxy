@@ -46,6 +46,29 @@ wait_until() {
 	return 1
 }
 
+# Run a foreground external command with a deadline and exact exit status.
+# Capture its streams in CASE_WORK/command.stdout and command.stderr; print both
+# on failure. Usage: expect_exit <status> <command> [args...]
+expect_exit() {
+	local expected=$1 status=0
+	shift
+	timeout --kill-after=1s 5s "$@" >"$CASE_WORK/command.stdout" 2>"$CASE_WORK/command.stderr" || status=$?
+	if [[ $status != "$expected" ]]; then
+		cat "$CASE_WORK/command.stdout" "$CASE_WORK/command.stderr" >&2
+		printf 'Expected exit status %s, got %s: ' "$expected" "$status" >&2
+		printf '%q ' "$@" >&2
+		printf '\n' >&2
+		return 1
+	fi
+}
+
+# Hide the host's /etc behind a case-owned directory in this mount namespace.
+isolate_etc() {
+	mount --make-rprivate /
+	mkdir "$CASE_WORK/etc"
+	mount --bind "$CASE_WORK/etc" /etc
+}
+
 namespace_ready() {
 	[[ $(readlink /proc/self/ns/net) != "$(readlink /proc/"$1"/ns/net)" ]]
 }
