@@ -249,13 +249,14 @@ they retry automatically depends on the application.
    [nftables_differences_with_iptables]:
      https://wiki.nftables.org/wiki-nftables/index.php/Main_differences_with_iptables
 
-2. `cgproxy` predefines several [cgroups] and creates routing rules for them,
-   while `cgtproxy` doesn't create [cgroups] but dynamically updates routing
-   rules when [cgroups] appear.
+2. `cgproxy` predefines several [cgroups][cgroup] and creates routing rules for
+   them, while `cgtproxy` doesn't create [cgroups][cgroup] but dynamically
+   updates routing rules when [cgroups][cgroup] appear.
 
 3. `cgproxy` uses eBPF to hook the execve system call, determining executable
    file paths when all applications execute and moving processes to predefined
-   [cgroups], while `cgtproxy` keeps processes in their original [cgroups].
+   [cgroups][cgroup], while `cgtproxy` keeps processes in their original
+   [cgroups][cgroup].
 
 4. `cgproxy` requires `CAP_SYS_ADMIN`, `CAP_NETWORK_ADMIN`, and `CAP_BPF`, while
    `cgtproxy` only requires `CAP_NETWORK_ADMIN`. For details, see the [systemd
