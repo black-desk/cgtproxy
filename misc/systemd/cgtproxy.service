@@ -10,10 +10,9 @@ Documentation=https://github.com/black-desk/cgtproxy
 Type=simple
 ExecStart=cgtproxy
 CapabilityBoundingSet=CAP_NET_ADMIN
-LimitNPROC=1
 
 ProtectHome=yes
-ProtectSystem=full
+ProtectSystem=strict
 PrivateTmp=yes
 ProtectKernelTunables=yes
 ProtectControlGroups=yes
@@ -21,6 +20,9 @@ ConfigurationDirectory=cgtproxy
 ConfigurationDirectoryMode=0555
 MemoryDenyWriteExecute=yes
 NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target
